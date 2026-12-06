@@ -2,7 +2,7 @@
 
 ## Packages
 
-Pre-built packages are on the [GitHub Releases](https://github.com/PalashDalsaniya/ds4linux/releases) page. They contain the daemon and `ds4linux-ctl`. The GUI is not packaged yet ([build it from source](#building-from-source)).
+Pre-built packages are on the [GitHub Releases](https://github.com/PalashDalsaniya/ds4linux/releases) page. They contain the daemon, `ds4linux-ctl` and the GUI (`ds4linux-gui`, also in your app menu as DS4Linux).
 
 | Distribution | Command |
 | ------------ | ------- |

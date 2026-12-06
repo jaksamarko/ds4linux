@@ -31,14 +31,14 @@ jobs:
         # We install 'rpm' here so the Ubuntu runner's CPack knows how to generate Fedora packages!
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build build-essential libevdev-dev libudev-dev nlohmann-json3-dev rpm
+          sudo apt-get install -y cmake ninja-build build-essential libevdev-dev libudev-dev nlohmann-json3-dev qt6-base-dev rpm
 
       - name: Configure CMake
         # -march=x86-64 keeps our own code on the baseline ISA whatever the
         # compiler defaults to. It can't change the runner's glibc startup
         # files; that's what the pinned image and the check below are for.
         run: >
-          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDS4LINUX_ENABLE_PACKAGING=ON
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DDS4LINUX_ENABLE_PACKAGING=ON -DDS4LINUX_BUILD_GUI=ON
           -DCMAKE_CXX_FLAGS="-march=x86-64 -mtune=generic"
 
       - name: Build ds4linux
@@ -47,7 +47,7 @@ jobs:
       - name: Check binaries run on any x86-64 CPU
         run: |
           status=0
-          for bin in build/daemon/ds4linux-daemon build/cli/ds4linux-ctl; do
+          for bin in build/daemon/ds4linux-daemon build/cli/ds4linux-ctl build/gui/ds4linux-gui; do
             needed=$(readelf -n "$bin" | grep 'x86 ISA needed' || true)
             echo "$bin: ${needed:-no ISA note}"
             if grep -qE 'x86-64-v[2-4]' <<<"$needed"; then
