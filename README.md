@@ -14,7 +14,7 @@ A native Linux clone of [DS4Windows](https://ds4-windows.com/download/). ds4linu
 
 ## Quick start
 
-1. **Install** a package from [Releases](https://github.com/PalashDalsaniya/ds4linux/releases) (`.deb` / `.rpm`), or on Arch run `./scripts/install.sh`. See [Installation](docs/installation.md) for building from source and the GUI.
+1. **Install** ds4linux, see [Install](#install) below.
 2. **Connect** your controller over USB or Bluetooth.
 3. **Start ds4linux**, then Steam or your game. No `sudo` needed: it asks for your password once.
 
@@ -34,6 +34,32 @@ ds4linux-ctl profile set Racing output x360       # emulate an Xbox 360 controll
 ds4linux-ctl profile remap Racing cross circle
 ds4linux-ctl -d 1 profile use Racing
 ```
+
+## Install
+
+The packages on [Releases](https://github.com/jaksamarko/ds4linux/releases) contain the daemon, `ds4linux-ctl` and the GUI. These commands always fetch the newest release, and installing a newer version upgrades the installed one in place (also over the original ds4linux).
+
+**Debian / Ubuntu / Linux Mint:**
+
+```bash
+mkdir -p /tmp/ds4linux && cd /tmp/ds4linux && rm -f ds4linux-*-Linux.deb
+curl -s https://api.github.com/repos/jaksamarko/ds4linux/releases/latest \
+  | grep -o 'https://[^"]*\.deb' | xargs -n1 curl -LO
+sudo apt install ./ds4linux-*-Linux.deb
+```
+
+**Fedora:**
+
+```bash
+mkdir -p /tmp/ds4linux && cd /tmp/ds4linux && rm -f ds4linux-*-Linux.rpm
+curl -s https://api.github.com/repos/jaksamarko/ds4linux/releases/latest \
+  | grep -o 'https://[^"]*\.rpm' | xargs -n1 curl -LO
+sudo dnf install ./ds4linux-*-Linux.rpm
+```
+
+If you downloaded the package yourself from the Releases page, install it from the folder it is in with `sudo apt install ./ds4linux-*-Linux.deb` (or `sudo dnf install ./ds4linux-*-Linux.rpm`). Keep only one ds4linux package in that folder, or the `*` matches several versions.
+
+To update later, run the same commands again. On Arch, use `./scripts/install.sh` instead; see [Installation](docs/installation.md).
 
 ## Building from source
 
