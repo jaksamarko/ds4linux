@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 project(ds4linux
-    VERSION 1.1.2
+    VERSION 1.1.3
     DESCRIPTION "DS4Windows clone for Linux — Sony controller bridge + profile manager"
     LANGUAGES CXX
 )
@@ -94,8 +94,15 @@ if(DS4LINUX_ENABLE_PACKAGING)
     # DEB specific settings (Ubuntu/Debian/Mint)
     set(CPACK_DEBIAN_PACKAGE_ARCHITECTURE "amd64")
     set(CPACK_DEBIAN_PACKAGE_DEPENDS "libevdev2, libudev1")
-    # Work out the library dependencies (Qt for the GUI) from the binaries
-    set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
+    # Qt for the GUI.  Written by hand rather than by dpkg-shlibdeps, which
+    # would name only the build system's packages: Ubuntu 24.04 / Debian 13
+    # call them libqt6*6t64, Ubuntu 26.04 libqt6*6 again.
+    if(DS4LINUX_BUILD_GUI)
+        foreach(lib core gui network widgets)
+            string(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS
+                   ", libqt6${lib}6t64 (>= 6.4) | libqt6${lib}6 (>= 6.4)")
+        endforeach()
+    endif()
     set(CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA "${CMAKE_CURRENT_SOURCE_DIR}/scripts/postinst")
 
     # RPM specific settings (Fedora/Bazzite)
