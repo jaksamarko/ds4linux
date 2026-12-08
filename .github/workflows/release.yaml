@@ -35,13 +35,13 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Configure apt (timeouts, retries, keep downloads)
-        # A stalled download is dropped after 30 s and retried (often from
+        # A stalled download is dropped after 10 s and retried (often from
         # another mirror) instead of hanging the job.
         run: |
           sudo tee /etc/apt/apt.conf.d/99-ci > /dev/null <<'APT'
           Acquire::Retries "5";
-          Acquire::http::Timeout "30";
-          Acquire::https::Timeout "30";
+          Acquire::http::Timeout "10";
+          Acquire::https::Timeout "10";
           APT::Install-Recommends "false";
           APT::Keep-Downloaded-Packages "true";
           APT
