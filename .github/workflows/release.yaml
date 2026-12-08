@@ -20,6 +20,13 @@ jobs:
     # required", issue #18). 24.04 also keeps the glibc/libstdc++ requirement
     # low enough for Mint 22 / Ubuntu 24.04.
     runs-on: ubuntu-24.04
+    # A normal run takes 1-2 minutes; without a limit a hung step runs for
+    # GitHub's default of 6 hours (v1.1.4 sat in apt for 45+ minutes).
+    timeout-minutes: 20
+    env:
+      # Build dependencies; also the key of the downloaded-package cache.
+      # 'rpm' lets CPack on the Ubuntu runner build the Fedora package.
+      APT_PACKAGES: cmake ninja-build build-essential libevdev-dev libudev-dev nlohmann-json3-dev qt6-base-dev rpm
     permissions:
       contents: write # Required to allow the GitHub bot to create the Release
 
@@ -27,11 +34,37 @@ jobs:
       - name: Checkout Source Code
         uses: actions/checkout@v4
 
-      - name: Install Dependencies
-        # We install 'rpm' here so the Ubuntu runner's CPack knows how to generate Fedora packages!
+      - name: Configure apt (timeouts, retries, keep downloads)
+        # A stalled download is dropped after 30 s and retried (often from
+        # another mirror) instead of hanging the job.
         run: |
+          sudo tee /etc/apt/apt.conf.d/99-ci > /dev/null <<'APT'
+          Acquire::Retries "5";
+          Acquire::http::Timeout "30";
+          Acquire::https::Timeout "30";
+          APT::Install-Recommends "false";
+          APT::Keep-Downloaded-Packages "true";
+          APT
+          sudo rm -f /etc/apt/apt.conf.d/docker-clean
+
+      - name: Restore downloaded packages
+        # Downloaded .debs from earlier runs, so apt mostly installs from
+        # here instead of the Ubuntu mirrors.  Saved again at the end.
+        uses: actions/cache@v4
+        with:
+          path: ~/apt-cache
+          key: apt-${{ runner.os }}-24.04-${{ hashFiles('.github/workflows/release.yaml') }}
+          restore-keys: apt-${{ runner.os }}-24.04-
+
+      - name: Install Dependencies
+        timeout-minutes: 10
+        run: |
+          mkdir -p ~/apt-cache
+          sudo cp ~/apt-cache/*.deb /var/cache/apt/archives/ 2>/dev/null || true
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build build-essential libevdev-dev libudev-dev nlohmann-json3-dev qt6-base-dev rpm
+          sudo apt-get install -y $APT_PACKAGES
+          # Hand the downloads to the cache step for the next run
+          cp /var/cache/apt/archives/*.deb ~/apt-cache/ 2>/dev/null || true
 
       - name: Configure CMake
         # -march=x86-64 keeps our own code on the baseline ISA whatever the
